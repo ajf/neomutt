@@ -24,6 +24,7 @@
 #define MUTT_PAGER_PRIVATE_DATA_H
 
 #include "config.h"
+#include "links.h"
 #include <regex.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -45,6 +46,8 @@ struct PagerPrivateData
   struct stat st;              ///< Stats about Email file
   LOFF_T bytes_read;           ///< Number of bytes read from file
 
+  struct PagerLink *links;
+  size_t link_count;
   struct Line *lines;          ///< Array of text lines in pager
   int lines_used;              ///< Size of lines array (used entries)
   int lines_max;               ///< Capacity of lines array (total entries)

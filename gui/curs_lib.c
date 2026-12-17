@@ -46,6 +46,7 @@
 #include "core/lib.h"
 #include "mutt.h"
 #include "curs_lib.h"
+#include "osc8.h"
 #include "browser/lib.h"
 #include "color/lib.h"
 #include "editor/lib.h"
@@ -87,7 +88,10 @@ void mutt_refresh(void)
     return;
 
   /* else */
+  if (isendwin() || is_cleared(stdscr) || is_cleared(curscr))
+    osc8_invalidate();
   refresh();
+  osc8_paint();
 }
 
 /**
@@ -160,6 +164,7 @@ void mutt_endwin(void)
    * doesn't properly flush the screen without an explicit call.  */
   mutt_refresh();
   endwin();
+  osc8_invalidate();
   SigWinch = true;
 
   errno = e;

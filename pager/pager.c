@@ -62,6 +62,7 @@
  */
 
 #include "config.h"
+#include "gui/osc8.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <sys/stat.h>
@@ -201,6 +202,7 @@ static int pager_repaint(struct MuttWindow *win)
     do
     {
       mutt_window_move(priv->pview->win_pager, 0, 0);
+      osc8_clear(NULL);
       priv->cur_line = priv->top_line;
       priv->old_top_line = priv->top_line;
       priv->win_height = 0;

@@ -63,6 +63,9 @@ struct ConfigDef PagerVars[] = {
   { "pager_format", DT_EXPANDO, IP "-%Z- %C/%m: %-20.20n   %s%*  -- (%P)", IP &IndexFormatDef, NULL,
     "printf-like format string for the pager's status bar"
   },
+  { "pager_hyperlinks", DT_BOOL, false, 0, NULL,
+    "Show HTTP and HTTPS OSC 8 links from HTML autoview in the internal pager"
+  },
   { "pager_index_lines", DT_NUMBER|D_INTEGER_NOT_NEGATIVE, 0, 0, NULL,
     "Number of index lines to display above the pager"
   },

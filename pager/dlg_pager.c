@@ -35,6 +35,8 @@
  */
 
 #include "config.h"
+#include "links.h"
+#include "gui/osc8.h"
 #include <inttypes.h>
 #include <stdbool.h>
 #include <string.h>
@@ -354,6 +356,8 @@ int dlg_pager(struct PagerView *pview)
   }
   unlink(pview->pdata->fname);
   priv->pview = pview;
+  if (cs_subset_bool(NeoMutt->sub, "pager_hyperlinks"))
+    pager_links_load(priv);
 
   //---------- show windows, set focus and visibility --------------------------
   window_set_visible(pview->win_pager->parent, true);
@@ -550,6 +554,8 @@ int dlg_pager(struct PagerView *pview)
   // END OF ACT 3: Read user input loop - while (op != OP_ABORT)
   //-------------------------------------------------------------------------
 
+  osc8_clear(pview->win_pager);
+  pager_links_free(priv);
   mutt_file_fclose(&priv->fp);
   if (pview->mode == PAGER_MODE_EMAIL)
   {

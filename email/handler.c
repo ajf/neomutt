@@ -52,6 +52,7 @@
 #include "key/lib.h"
 #include "ncrypt/lib.h"
 #include "pager/lib.h"
+#include "pager/links.h"
 #include "body.h"
 #include "copy_email.h"
 #include "enriched.h"
@@ -616,18 +617,24 @@ static int autoview_handler(struct Body *b_email, struct State *state)
       goto bail;
     }
 
+    const bool html = (strcasecmp(type, "text/html") == 0);
     if (state->prefix)
     {
       /* Remove ansi and formatting from autoview output in replies only.  The
        * user may want to see the formatting in the pager, but it shouldn't be
        * in their quoted reply text too.  */
       struct Buffer *stripped = buf_pool_get();
-      while (fgets(buf, sizeof(buf), fp_out))
+      char *line = NULL;
+      size_t size = 0;
+      while (getline(&line, &size, fp_out) != -1)
       {
-        buf_strip_formatting(stripped, buf, false);
+        if (html)
+          pager_link_filter(line, NULL);
+        buf_strip_formatting(stripped, line, false);
         state_puts(state, state->prefix);
         state_puts(state, buf_string(stripped));
       }
+      FREE(&line);
       buf_pool_release(&stripped);
 
       /* check for data on stderr */
@@ -650,7 +657,22 @@ static int autoview_handler(struct Body *b_email, struct State *state)
     }
     else
     {
-      mutt_file_copy_stream(fp_out, state->fp_out);
+      if (html)
+      {
+        const bool links = (state->flags & STATE_PAGER) &&
+            cs_subset_bool(NeoMutt->sub, "pager_hyperlinks");
+        char *line = NULL;
+        size_t size = 0;
+        while (getline(&line, &size, fp_out) != -1)
+        {
+          pager_link_filter(line, links ? state->fp_out : NULL);
+          if (!links)
+            fputs(line, state->fp_out);
+        }
+        FREE(&line);
+      }
+      else
+        mutt_file_copy_stream(fp_out, state->fp_out);
       /* Check for stderr messages */
       if (fgets(buf, sizeof(buf), fp_err))
       {

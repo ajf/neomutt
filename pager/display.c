@@ -30,6 +30,8 @@
  */
 
 #include "config.h"
+#include "links.h"
+#include "gui/osc8.h"
 #include <errno.h>
 #include <limits.h>
 #include <stdbool.h>
@@ -878,6 +880,8 @@ static int format_line(struct MuttWindow *win, struct Line **lines, int line_num
   const bool c_allow_ansi = (mode == PAGER_MODE_OTHER) ||
                             cs_subset_bool(NeoMutt->sub, "allow_ansi");
 
+  const off_t base = (*lines)[line_num].offset;
+  size_t link = ansi ? pager_link_find(priv, base) : priv->link_count;
   for (ch = 0, vch = 0; ch < cnt; ch += k, vch += k)
   {
     /* Handle ANSI sequences */
@@ -992,6 +996,10 @@ static int format_line(struct MuttWindow *win, struct Line **lines, int line_num
       col += t;
       if (ansi)
         mutt_addwch(win, wc);
+      while ((link < priv->link_count) && (priv->links[link].last <= base + ch))
+        link++;
+      if ((link < priv->link_count) && (priv->links[link].first <= base + ch))
+        osc8_add(win, priv->win_height, col - t, t, priv->links[link].id, priv->links[link].url);
     }
     else if (wc == '\n')
     {

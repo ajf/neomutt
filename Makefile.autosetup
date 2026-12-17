@@ -497,7 +497,7 @@ LIBGUI=		libgui.a
 LIBGUIOBJS=	gui/bottombar.o gui/config.o gui/curs_lib.o gui/dialog.o \
 		gui/functions.o gui/global.o gui/module.o gui/msgcont.o gui/msgwin.o \
 		gui/msgwin_wdata.o gui/mutt_curses.o gui/mutt_window.o \
-		gui/mview.o gui/opcodes.o gui/reflow.o gui/resize.o \
+		gui/mview.o gui/opcodes.o gui/osc8.o gui/reflow.o gui/resize.o \
 		gui/rootwin.o gui/sbar.o gui/selection.o gui/simple.o gui/terminal.o \
 		gui/thread.o gui/utilwin.o
 CLEANFILES+=	$(LIBGUI) $(LIBGUIOBJS)
@@ -814,7 +814,7 @@ $(PWD)/notmuch:
 # libpager
 LIBPAGER=	libpager.a
 LIBPAGEROBJS=	pager/config.o pager/display.o pager/dlg_pager.o \
-		pager/do_pager.o pager/functions.o pager/message.o pager/module.o \
+		pager/do_pager.o pager/functions.o pager/links.o pager/message.o pager/module.o \
 		pager/pager.o pager/pbar.o pager/ppanel.o pager/private_data.o
 CLEANFILES+=	$(LIBPAGER) $(LIBPAGEROBJS)
 ALLOBJS+=	$(LIBPAGEROBJS)
